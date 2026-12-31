@@ -21,5 +21,5 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Compilação ou testes do backend falharam.' }
 } finally { Pop-Location }
 New-Item (Join-Path $raizProjeto 'releases') -ItemType Directory -Force | Out-Null
-Copy-Item (Join-Path $raizProjeto 'backend/target/orquestralog-0.2.0.jar') (Join-Path $raizProjeto 'releases/orquestralog-0.2.0.jar') -Force
+Copy-Item (Join-Path $raizProjeto 'backend/target/orquestralog-0.2.1.jar') (Join-Path $raizProjeto 'releases/orquestralog-0.2.1.jar') -Force
 Write-Host 'Compilação concluída. Execute: .\Iniciar-OrquestraLog.ps1' -ForegroundColor Green

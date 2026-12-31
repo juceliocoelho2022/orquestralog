@@ -14,10 +14,17 @@ Operação local, cargas, cadastros, movimentações, ocorrências, métricas, a
 
 Detalhes e limites: [rastreamento](RASTREAMENTO.md).
 
+## 0.2.1 — Recuperação e execução local
+
+- Recuperação opcional de recebimentos PENDING antigos, com lote e intervalo configuráveis.
+- Rechecagem de estado sob bloqueio; APPLIED e REJECTED não entram no ciclo automático.
+- API autenticada e painel com estado da recuperação.
+- Carregamento de `.env`, modo PostgreSQL explícito, porta configurável e atualizador protegido.
+
 ## 0.2.x — Integração específica e escala
 
 - Contrato para eventos externos e adaptador de uma transportadora escolhida.
-- Recuperação automática de pendentes e política de tentativas com backoff.
+- Política persistente de falhas transitórias e backoff para a recuperação.
 - Atualização automática do histórico, com origem do dado e monitoramento de disponibilidade.
 - Agregações de indicadores no banco e paginação dos cadastros/ocorrências.
 - Testes de contrato com respostas reais anonimizadas fornecidas pela empresa.

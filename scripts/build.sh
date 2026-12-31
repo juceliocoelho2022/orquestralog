@@ -11,4 +11,4 @@ mkdir -p backend/src/main/resources/static releases
 cp -R frontend/dist/. backend/src/main/resources/static/
 cd backend
 ./mvnw -B verify
-cp target/orquestralog-0.2.0.jar ../releases/
+cp target/orquestralog-0.2.1.jar ../releases/

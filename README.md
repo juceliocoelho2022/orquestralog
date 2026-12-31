@@ -1,6 +1,6 @@
 ![OrquestraLog — Orquestração inteligente. Logs sob controle.](docs/branding/orquestralog-logo.png)
 
-# OrquestraLog · v0.2.0
+# OrquestraLog · v0.2.1
 
 **Inteligência que conecta cargas, pessoas e destinos.**
 
@@ -39,24 +39,31 @@ Quando aparecer `Started OrquestraLogApplication`, abra **http://localhost:8090*
 Se o PowerShell bloquear o script, execute o JAR diretamente, dentro da mesma pasta:
 
 ```powershell
-java -Xmx768m -jar .\releases\orquestralog-0.2.0.jar --spring.profiles.active=demo --server.address=127.0.0.1 --server.port=8090
+java -Xmx768m -jar .\releases\orquestralog-0.2.1.jar --spring.profiles.active=demo --server.address=127.0.0.1 --server.port=8090
 ```
 
 No Linux/macOS: `sh iniciar.sh`. O programa fica em primeiro plano; `Ctrl+C` encerra. O banco H2 persiste em `data/`, relativo à pasta em que você iniciou o Java. Reinicie na mesma pasta. O aplicativo compilado funciona sem internet; os modelos do Ollama, se usados, precisam estar previamente disponíveis.
 
 Se a porta estiver ocupada: `./Iniciar-OrquestraLog.ps1 -Porta 8091`. Não execute duas instâncias sobre a mesma pasta `data`.
 
-## Novidades da v0.2.0
+## Novidades da v0.2.1
 
-- **Central de rastreamento** com envio manual, filtros, paginação e totais por situação.
-- Recebimento persistente, chave única por origem/identificador e reconhecimento de reenvios sem duplicar movimentações.
-- Eventos rejeitados com motivo, reprocessamento manual e recuperação de recebimentos pendentes após interrupção.
-- Origem e identificador externo no histórico; fluxo, ordem dos eventos e perfis validados no backend.
-- Separação entre Vitest e Playwright, corrigindo a falha de descoberta dos testes na CI.
+- Recuperação automática opcional de recebimentos pendentes, em lotes limitados e com idade mínima de segurança.
+- Rechecagem do estado sob bloqueio no banco; eventos rejeitados continuam exigindo revisão manual.
+- Indicador de recuperação ativa/desativada na central de rastreamento.
+- `.env` carregado também ao executar a main pelo IntelliJ, com credenciais preservadas.
+- Inicializador com modo PostgreSQL explícito, escolha de porta e diagnóstico de porta indisponível.
+- Atualizador PowerShell com validação da base, backup, reaplicação e proteção de alterações locais.
 
-![Central de rastreamento com eventos aplicados](docs/orquestralog-tracking.png)
+Para PostgreSQL local já configurado no `.env`:
 
-Veja [como experimentar e integrar](docs/RASTREAMENTO.md). A API usa um contrato genérico; a conexão automática com uma transportadora real ainda depende de um adaptador específico.
+```powershell
+.\Iniciar-OrquestraLog.ps1 -Modo PostgreSQL -Porta 8091 -RecuperacaoPendentes
+```
+
+Esse comando usa o PostgreSQL existente e habilita o worker. O modo `Local` mantém o perfil H2/demo; o modo `Docker` usa o Compose. As senhas da aplicação vêm do `.env`, quando configuradas. O modo demo só usa senhas padrão quando elas não foram personalizadas.
+
+Veja [operação e recuperação](docs/RECUPERACAO_PENDENTES.md) e [contrato de rastreamento](docs/RASTREAMENTO.md). A conexão automática com uma transportadora real ainda depende de um adaptador específico.
 
 ## O que já funciona
 
@@ -210,7 +217,7 @@ Testes de navegador, usando uma instância demo descartável na porta 18090:
 
 ```powershell
 # Terminal 1, em uma pasta de trabalho descartável:
-java -jar C:\Projetos\OrquestraLog\releases\orquestralog-0.2.0.jar --spring.profiles.active=demo --server.port=18090
+java -jar C:\Projetos\OrquestraLog\releases\orquestralog-0.2.1.jar --spring.profiles.active=demo --server.port=18090
 # Terminal 2, em OrquestraLog/frontend:
 npx playwright install chromium
 npm run test:e2e

@@ -1,0 +1,5 @@
+spring:
+  config:
+    import: "file:${ORQUESTRALOG_ENV_FILE:./.env}[.properties]"
+app:
+  seed-demo: false

@@ -3,7 +3,7 @@ import { CheckCheck, Inbox, RefreshCw, Send, TriangleAlert } from 'lucide-react'
 import { post } from './api';
 import { Empty, ErrorBox, Field, Loading } from './components';
 import { useData } from './hooks';
-import type { InboundTracking, InboundSummary, Page, ShipmentStatus } from './types';
+import type { InboundTracking, InboundSummary, Page, RecoveryStatus, ShipmentStatus } from './types';
 import { inboundLabels, statusLabels } from './types';
 import { date, message } from './utils';
 
@@ -16,6 +16,7 @@ export function TrackingScreen({ revision, writable, changed }: { revision: numb
  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [receipt, setReceipt] = useState<InboundTracking | null>(null);
  const params = new URLSearchParams({ q: query, page: String(page), size: '20', ...(state ? { state } : {}) });
  const rows = useData<Page<InboundTracking>>('/integrations/tracking/events?' + params.toString(), revision);
+ const recovery = useData<RecoveryStatus>('/integrations/tracking/recovery', revision);
  const summary = useData<InboundSummary>('/integrations/tracking/summary', revision);
  async function receive(e: FormEvent) {
   e.preventDefault(); setBusy(true); setError(''); setReceipt(null);
@@ -35,7 +36,11 @@ export function TrackingScreen({ revision, writable, changed }: { revision: numb
    { label: 'Recebidos', count: summary.data?.total, icon: Inbox }, { label: 'Aplicados', count: summary.data?.applied, icon: CheckCheck },
    { label: 'Rejeitados', count: summary.data?.rejected, icon: TriangleAlert }, { label: 'Pendentes', count: summary.data?.pending, icon: RefreshCw },
   ].map(({ label, count, icon: Icon }) => <section className="stat panel" key={label}><div><span>{label}</span><Icon size={18}/></div><strong>{count ?? '—'}</strong><p>Total da central, sem filtros</p></section>)}</div>
-  <ErrorBox error={error || rows.error || summary.error}/>
+  <section className="panel tracking-recovery" aria-label="Recuperação de pendentes">
+   <strong>{recovery.data ? (recovery.data.enabled ? 'Recuperação automática ativa' : 'Recuperação automática desativada') : 'Consultando recuperação automática…'}</strong>
+   {recovery.data && <p>{recovery.data.enabled ? `Até ${recovery.data.batchSize} pendentes por passagem · intervalo de ${Math.ceil(recovery.data.delayMs / 1000)} s · idade mínima de ${recovery.data.minAgeSeconds} s.` : 'Operadores podem reprocessar pendentes pela central.'} Eventos rejeitados continuam em revisão manual.</p>}
+  </section>
+  <ErrorBox error={error || rows.error || summary.error || recovery.error}/>
   {receipt && <div className={'tracking-receipt ' + receipt.state.toLowerCase()} role="status"><strong>{inboundLabels[receipt.state]}{receipt.duplicate ? ' · evento já recebido' : ''}</strong><p>{receipt.reason || (receipt.state === 'APPLIED' ? 'Movimentação confirmada no histórico da carga.' : 'Evento salvo. Reprocesse para concluir a atualização.')}</p><small>{receipt.source} · {receipt.eventId} · {receipt.attempts} tentativa(s)</small></div>}
   {writable && <details className="panel tracking-entry" open><summary>Receber um evento</summary><p className="muted">Envio manual para testar o fluxo de integração. Nenhuma transportadora é consultada automaticamente.</p>
    <form onSubmit={receive}>

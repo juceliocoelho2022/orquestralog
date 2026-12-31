@@ -60,10 +60,13 @@ class TrackingInboxService {
         UUID id=registration.id();return tx.execute(ignored->view(inbox.findById(id).orElseThrow(LogisticsService::missing),true));
     }
     InboundTrackingView retry(UUID id) {return process(id,true);}
-    private InboundTrackingView process(UUID id,boolean retry) {
+    InboundTrackingView recoverPending(UUID id) {return process(id,false,true);}
+    private InboundTrackingView process(UUID id,boolean retry) {return process(id,retry,false);}
+    private InboundTrackingView process(UUID id,boolean retry,boolean pendingOnly) {
         return tx.execute(ignored->{
             var row=inbox.lockById(id).orElseThrow(LogisticsService::missing);
-            if(row.state==InboundState.APPLIED)return view(row,true);
+            if(row.state==InboundState.APPLIED || (pendingOnly && row.state!=InboundState.PENDING))return view(row,true);
+            if(pendingOnly)audit.record("TRACKING_RECOVERED",row.id,"Recuperação automática de recebimento pendente.");
             row.attempts++;row.processedAt=clock.instant();
             if(retry)audit.record("TRACKING_RETRIED",row.id,"Tentativa "+row.attempts);
             if(row.occurredAt.isAfter(clock.instant().plusSeconds(300)))return reject(row,"Horário do evento está mais de cinco minutos no futuro.");

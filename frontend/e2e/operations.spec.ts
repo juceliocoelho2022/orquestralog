@@ -98,6 +98,7 @@ test('consulta pode ler rastreamento mas não recebe nem reprocessa eventos', as
  await page.getByLabel('Abrir menu').click();
  await page.getByRole('button', { name: 'Rastreamento', exact: true }).click();
  await expect(page.getByRole('heading', { name: 'Central de rastreamento', exact: true })).toBeVisible();
+ await expect(page.getByLabel('Recuperação de pendentes').getByText('Recuperação automática desativada', { exact: true })).toBeVisible();
  await expect(page.getByRole('button', { name: 'Receber evento', exact: true })).toHaveCount(0);
  await expect(page.getByRole('button', { name: 'Reprocessar', exact: true })).toHaveCount(0);
  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
