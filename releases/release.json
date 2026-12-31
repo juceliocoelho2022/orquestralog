@@ -1,17 +1,19 @@
 {
   "project": "OrquestraLog",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "date": "2026-12-31",
   "runtime": "Java 21",
   "demo_url": "http://localhost:8090",
   "validation": {
-    "h2_tests": 37,
-    "postgres_tests": 33,
+    "h2_tests": 49,
+    "postgres_tests": 45,
     "frontend_tests": 3,
     "browser_tests": 6,
     "v1_to_v2_upgrade_preserves_shipments": 12,
     "receipt_persists_after_restart": true,
-    "replay_after_restart_idempotent": true
+    "replay_after_restart_idempotent": true,
+    "recovery_tests": 12,
+    "runtime_status_and_env": "tested separately; see validation report"
   },
   "ollama_real_model_tested": false,
   "docker_runtime_tested": false,

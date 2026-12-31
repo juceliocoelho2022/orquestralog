@@ -40,3 +40,5 @@ export interface InboundTracking {
 }
 export interface InboundSummary { total: number; applied: number; rejected: number; pending: number }
 export const inboundLabels: Record<InboundState, string> = { PENDING: 'Pendente', APPLIED: 'Aplicado', REJECTED: 'Rejeitado' };
+
+export interface RecoveryStatus { enabled: boolean; batchSize: number; minAgeSeconds: number; delayMs: number }

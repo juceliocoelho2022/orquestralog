@@ -1,4 +1,4 @@
-ORQUESTRALOG 0.2.0 — PRIMEIRA EXECUÇÃO NO WINDOWS
+ORQUESTRALOG 0.2.1 — PRIMEIRA EXECUÇÃO NO WINDOWS
 
 1. Extraia o ZIP para C:\Projetos. A pasta será C:\Projetos\OrquestraLog.
 2. Confira se o Java 21 está instalado: java --version
@@ -17,7 +17,7 @@ DEMONSTRAÇÃO LOCAL:
 
 Se a execução de scripts estiver bloqueada, você pode iniciar diretamente:
 
-   java -Xmx768m -jar .\releases\orquestralog-0.2.0.jar --spring.profiles.active=demo --server.address=127.0.0.1 --server.port=8090
+   java -Xmx768m -jar .\releases\orquestralog-0.2.1.jar --spring.profiles.active=demo --server.address=127.0.0.1 --server.port=8090
 
 Os dados são fictícios e ficam salvos na pasta data. Não é necessário Node.js,
 Maven, Docker, API paga ou modelo de IA para experimentar esse modo.
@@ -36,8 +36,13 @@ A primeira execução Docker precisa de internet para baixar e compilar imagens.
 Abra README.md para desenvolvimento, DER, API, regras, testes e evolução.
 Esta é uma base para piloto local; as integrações externas serão adicionadas nas próximas versões.
 
-NOVIDADES 0.2.0:
+NOVIDADES 0.2.1:
 Abra Rastreamento para receber eventos de demonstração, consultar rejeições
 e reprocessar. Leia docs/RASTREAMENTO.md. Nenhuma transportadora real é consultada automaticamente.
 Para atualizar uma instalação existente, faça backup de data/ e preserve .env.
 A migração V2 é aplicada ao iniciar. Não substitua seus dados pela pasta de demonstração.
+
+POSTGRESQL EXISTENTE E RECUPERAÇÃO (v0.2.1):
+  .\Iniciar-OrquestraLog.ps1 -Modo PostgreSQL -Porta 8091 -RecuperacaoPendentes
+Use ADMIN_PASSWORD do .env para o login admin.
+Modo Local usa H2/demo. O modo PostgreSQL usa o banco configurado no .env.

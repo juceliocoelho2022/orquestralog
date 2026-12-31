@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: "optional:file:./.env[.properties]"
   application:
     name: orquestralog
   datasource:
@@ -31,6 +33,13 @@ management:
     health:
       show-details: never
 app:
+  tracking:
+    recovery:
+      enabled: ${APP_TRACKING_RECOVERY_ENABLED:false}
+      batch-size: ${TRACKING_RECOVERY_BATCH_SIZE:20}
+      min-age-seconds: ${TRACKING_RECOVERY_MIN_AGE_SECONDS:60}
+      delay-ms: ${TRACKING_RECOVERY_DELAY_MS:30000}
+      initial-delay-ms: ${TRACKING_RECOVERY_INITIAL_DELAY_MS:30000}
   seed-demo: ${APP_SEED_DEMO:false}
   cors-origin: ${CORS_ORIGIN:http://localhost:5173}
   admin-password: ${ADMIN_PASSWORD}

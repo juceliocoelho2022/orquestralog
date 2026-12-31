@@ -43,7 +43,7 @@ jobs:
       - name: PostgreSQL integration tests
         working-directory: backend
         run: >-
-          sh mvnw -B -Dtest=LogisticsIntegrationTest,TrackingInboxIntegrationTest
+          sh mvnw -B -Dtest=LogisticsIntegrationTest,TrackingInboxIntegrationTest,TrackingRecoveryTest,TrackingRecoverySchedulerTest
           -Dtest.db.url=jdbc:postgresql://localhost:5432/orquestralog_test
           -Dtest.db.user=orquestralog -Dtest.db.password=ci_only_password test
       - name: Browser tests
@@ -52,14 +52,23 @@ jobs:
           npx playwright install --with-deps chromium
           mkdir -p ../.ci-data
           cd ../.ci-data
-          java -Xmx768m -jar ../backend/target/orquestralog-0.2.0.jar --spring.profiles.active=demo --server.port=18090 > app.log 2>&1 &
+          java -Xmx768m -jar ../backend/target/orquestralog-0.2.1.jar --spring.profiles.active=demo --server.port=18090 > app.log 2>&1 &
           cd ../frontend
           node --input-type=module -e "for(let i=0;i<60;i++){try{let r=await fetch('http://127.0.0.1:18090/actuator/health');if(r.ok)process.exit(0)}catch{}await new Promise(r=>setTimeout(r,1000))}process.exit(1)"
           npm run test:e2e
       - name: Executable artifact
         uses: actions/upload-artifact@v4
         with:
-          name: orquestralog-0.2.0
-          path: backend/target/orquestralog-0.2.0.jar
+          name: orquestralog-0.2.1
+          path: backend/target/orquestralog-0.2.1.jar
           if-no-files-found: error
           retention-days: 14
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate PowerShell updater and launch modes
+        shell: pwsh
+        run: ./scripts/Test-Atualizador.ps1
