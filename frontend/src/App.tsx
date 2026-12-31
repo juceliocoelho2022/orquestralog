@@ -7,11 +7,13 @@ import { AboutScreen, AssistantScreen, AuditScreen, CatalogScreen, DashboardScre
 import type { Incident, Party, PartyKind, Shipment, User, Vehicle } from './types';
 import { roleLabels } from './types';
 import { message } from './utils';
+import { TrackingScreen } from './TrackingScreen';
 
-type View = 'dashboard' | 'shipments' | 'incidents' | 'catalog' | 'assistant' | 'audit' | 'about';
+type View = 'tracking' | 'dashboard' | 'shipments' | 'incidents' | 'catalog' | 'assistant' | 'audit' | 'about';
 const nav = [
  { key: 'dashboard', label: 'Visão geral', icon: LayoutDashboard }, { key: 'shipments', label: 'Cargas', icon: Package },
  { key: 'incidents', label: 'Ocorrências', icon: TriangleAlert }, { key: 'catalog', label: 'Rede operacional', icon: Boxes },
+ { key: 'tracking', label: 'Rastreamento', icon: RefreshCw },
  { key: 'assistant', label: 'Assistente', icon: Sparkles }, { key: 'audit', label: 'Auditoria', icon: Activity },
 ] as const;
 export default function App() {
@@ -40,6 +42,7 @@ export default function App() {
     {view === 'shipments' && <ShipmentsScreen revision={revision} open={setDetailId} create={() => setEditing('new')} writable={writable} notify={setToast}/>}
     {view === 'incidents' && <IncidentsScreen revision={revision} create={() => setIncident('new')} update={setUpdateIncident} open={setDetailId} writable={writable}/>}
     {view === 'catalog' && <CatalogScreen revision={revision} admin={admin} editParty={(kind, initial) => setParty({ kind, initial })} editVehicle={v => setVehicle(v || 'new')}/>}
+    {view === 'tracking' && <TrackingScreen revision={revision} writable={writable} changed={changed}/>}
     {view === 'assistant' && <AssistantScreen/>}
     {view === 'audit' && admin && <AuditScreen revision={revision}/>}
     {view === 'about' && <AboutScreen/>}
@@ -61,7 +64,7 @@ function Login({ logged, theme, changeTheme }: { logged: (u: User) => void; them
   try { const u = await api<User>('/me'); logged(u); setPassword(''); }
   catch (e) { clearCredentials(); setError(message(e)); } finally { setBusy(false); }
  }
- return <div className="login-page"><section className="login-story"><Logo/><div><span className="eyebrow">CENTRAL DE OPERAÇÕES LOGÍSTICAS</span><h1>O mundo se move.<br/><span>Sua operação<br/>acompanha.</span></h1><p>Cargas, parceiros e decisões conectados em um único lugar.</p><div className="login-pills"><span><Globe2 size={15}/>Visão global</span><span><Sparkles size={15}/>Assistência operacional</span></div></div><small>OrquestraLog · versão 0.1.0</small><Globe2 className="login-globe" size={520} strokeWidth={0.4}/></section>
+ return <div className="login-page"><section className="login-story"><Logo/><div><span className="eyebrow">CENTRAL DE OPERAÇÕES LOGÍSTICAS</span><h1>O mundo se move.<br/><span>Sua operação<br/>acompanha.</span></h1><p>Cargas, parceiros e decisões conectados em um único lugar.</p><div className="login-pills"><span><Globe2 size={15}/>Visão global</span><span><Sparkles size={15}/>Assistência operacional</span></div></div><small>OrquestraLog · versão 0.2.0</small><Globe2 className="login-globe" size={520} strokeWidth={0.4}/></section>
   <section className="login-form-section"><button className="theme-login icon-button" onClick={changeTheme} aria-label="Alternar tema">{theme === 'light' ? <Moon size={21}/> : <Sun size={21}/>}</button><form onSubmit={submit} className="login-form"><span className="eyebrow">BEM-VINDO AO WORKSPACE</span><h2>Acesse sua operação</h2><p className="muted">Entre com seu perfil para acompanhar as cargas.</p><ErrorBox error={error}/><Field label="Usuário"><input name="username" autoComplete="username" required value={username} onChange={e => setUsername(e.target.value)}/></Field><Field label="Senha"><input name="password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)}/></Field><button className="button primary login-submit" disabled={busy}>{busy ? 'Entrando…' : 'Entrar no workspace'}<ArrowRight size={18}/></button><details className="demo-login"><summary>Executando a demonstração local?</summary><p>No perfil demo com Java, use <strong>admin</strong> e <strong>Orquestra@Local2026</strong>.</p><button type="button" className="text-button" onClick={() => { setUsername('admin'); setPassword('Orquestra@Local2026'); }}>Preencher acesso de demonstração</button><p>Se iniciou com Docker, consulte as senhas geradas no arquivo .env.</p></details><p className="login-bottom"><ShieldCheck size={15}/>Sua sessão fica apenas na memória desta página.</p></form></section>
  </div>;
 }

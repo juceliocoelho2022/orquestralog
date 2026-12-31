@@ -32,7 +32,7 @@ try {
         Write-Host 'Para acompanhar: docker compose logs -f app'
     } else {
         if (-not (Get-Command java -ErrorAction SilentlyContinue)) { throw 'Instale o Java 21 ou superior e confirme: java --version' }
-        $jar = Join-Path $raizProjeto 'releases/orquestralog-0.1.0.jar'
+        $jar = Join-Path $raizProjeto 'releases/orquestralog-0.2.0.jar'
         if (-not (Test-Path $jar)) { throw 'JAR não encontrado. Execute: .\scripts\Build-OrquestraLog.ps1' }
         Write-Host "OrquestraLog local: http://localhost:$Porta" -ForegroundColor Green
         Write-Host 'Perfil demo: admin / Orquestra@Local2026. Dados fictícios; acesso somente neste computador.'

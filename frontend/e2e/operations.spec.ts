@@ -51,3 +51,54 @@ test('perfil consulta e layout de celular', async ({ page }) => {
  const dimensions = await page.evaluate(() => ({ viewport: innerWidth, body: document.documentElement.scrollWidth }));
  expect(dimensions.body).toBeLessThanOrEqual(dimensions.viewport);
 });
+
+test('recebe evento integrado, reprocessa rejeição e reconhece reenvio', async ({ page }) => {
+ await login(page);
+ const auth = 'Basic ' + Buffer.from('admin:Orquestra@Local2026').toString('base64');
+ const shipments = await page.request.get('/api/shipments?size=100', { headers: { Authorization: auth } });
+ const list = await shipments.json();
+ const shipment = list.content.find((s: { status: string }) => s.status === 'PLANNED');
+ expect(shipment).toBeTruthy();
+ await page.getByRole('button', { name: 'Rastreamento', exact: true }).click();
+ await page.getByLabel('Rastreio da carga *', { exact: true }).fill(shipment.tracking);
+ await page.getByLabel('Identificador do evento *', { exact: true }).fill('e2e-transit-' + shipment.id);
+ await page.getByLabel('Status recebido *', { exact: true }).selectOption('IN_TRANSIT');
+ await page.getByLabel('Local do evento *', { exact: true }).fill('Terminal integração E2E');
+ await page.getByLabel('Descrição do evento *', { exact: true }).fill('Evento para validar reprocessamento.');
+ const sourceTime = new Date(Date.now() + 60000).toISOString();
+ // Keep the source event later than the missing predecessor, regardless of the browser timezone.
+ const localTime = new Date(Date.parse(sourceTime) - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+ await page.getByLabel('Horário do evento *', { exact: true }).fill(localTime);
+ await page.getByRole('button', { name: 'Receber evento', exact: true }).click();
+ await expect(page.getByRole('status').filter({ hasText: 'Rejeitado' })).toBeVisible();
+ const row = page.getByRole('row').filter({ hasText: 'e2e-transit-' + shipment.id });
+ await expect(row.getByText('Rejeitado', { exact: true })).toBeVisible();
+ const predecessor = await page.request.post('/api/integrations/tracking/events', { headers: { Authorization: auth }, data: {
+  source: 'E2E-CARRIER', eventId: 'e2e-pickup-' + shipment.id, tracking: shipment.tracking,
+  status: 'PICKED_UP', location: 'Coleta E2E', note: 'Coleta confirmada.', occurredAt: new Date().toISOString(),
+ }});
+ expect(predecessor.status()).toBe(201);
+ await row.getByRole('button', { name: 'Reprocessar', exact: true }).click();
+ await expect(page.getByRole('row').filter({ hasText: 'e2e-transit-' + shipment.id }).getByText('Aplicado', { exact: true })).toBeVisible();
+ const detail = await page.request.get('/api/shipments/' + shipment.id, { headers: { Authorization: auth } });
+ const detailData = await detail.json();
+ expect(detailData.shipment.status).toBe('IN_TRANSIT');
+ await page.getByRole('button', { name: 'Receber evento', exact: true }).click();
+ await expect(page.getByRole('status').filter({ hasText: 'evento já recebido' })).toBeVisible();
+ await expect(page.getByRole('row').filter({ hasText: 'e2e-transit-' + shipment.id }).getByText('Aplicado', { exact: true })).toBeVisible();
+ await expect(page.getByRole('button', { name: 'Receber evento', exact: true })).toBeEnabled();
+ await page.screenshot({ path: '../docs/orquestralog-tracking.png', fullPage: true });
+ const afterReplay = await page.request.get('/api/shipments/' + shipment.id, { headers: { Authorization: auth } });
+ expect((await afterReplay.json()).events.length).toBe(detailData.events.length);
+});
+
+test('consulta pode ler rastreamento mas não recebe nem reprocessa eventos', async ({ page }) => {
+ await page.setViewportSize({ width: 390, height: 844 });
+ await login(page, 'consulta', 'Consulta@Local2026');
+ await page.getByLabel('Abrir menu').click();
+ await page.getByRole('button', { name: 'Rastreamento', exact: true }).click();
+ await expect(page.getByRole('heading', { name: 'Central de rastreamento', exact: true })).toBeVisible();
+ await expect(page.getByRole('button', { name: 'Receber evento', exact: true })).toHaveCount(0);
+ await expect(page.getByRole('button', { name: 'Reprocessar', exact: true })).toHaveCount(0);
+ expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

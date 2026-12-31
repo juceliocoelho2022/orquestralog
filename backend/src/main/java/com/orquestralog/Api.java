@@ -35,7 +35,7 @@ public final class Api {
         boolean overdue, long openIncidents) {}
     public record EventInput(@NotNull Status status, @NotBlank @Size(max=160) String location,
         @NotBlank @Size(max=1000) String note, @PositiveOrZero long version) {}
-    public record EventView(UUID id, Status status, String location, String note, String actor, Instant occurredAt) {}
+    public record EventView(UUID id, Status status, String location, String note, String actor, Instant occurredAt, String source, String externalEventId) {}
     public record ShipmentDetail(ShipmentView shipment, List<EventView> events, List<IncidentView> incidents) {}
     public record IncidentInput(@NotNull UUID shipmentId, @NotBlank @Size(max=160) String title,
         @NotBlank @Size(max=2000) String description, @NotNull Severity severity) {}
@@ -48,6 +48,15 @@ public final class Api {
     public record Dashboard(long total, long active, long overdue, long delivered, long openIncidents,
         Double onTimeRate, Map<String,Long> byStatus, Map<String,Long> byMode,
         Map<String,BigDecimal> freightByCurrency, List<ShipmentView> attention, Instant generatedAt) {}
+    public record InboundTrackingInput(
+        @NotBlank @Pattern(regexp="[A-Za-z0-9][A-Za-z0-9._-]{0,63}") String source,
+        @NotBlank @Size(max=120) String eventId, @NotBlank @Size(max=40) String tracking,
+        @NotNull Status status, @NotBlank @Size(max=160) String location,
+        @NotBlank @Size(max=1000) String note, @NotNull Instant occurredAt) {}
+    public record InboundTrackingView(UUID id, String source, String eventId, String tracking, Status status,
+        String location, String note, Instant occurredAt, Instant receivedAt, Instant processedAt,
+        InboundState state, String reason, int attempts, boolean duplicate) {}
+    public record InboundTrackingSummary(long total, long applied, long rejected, long pending) {}
     public record Ask(@NotBlank @Size(max=2000) String question) {}
     public record ToolUse(String tool, String description) {}
     public record AgentAnswer(UUID runId, String provider, String answer, String warning,

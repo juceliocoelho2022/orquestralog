@@ -122,3 +122,7 @@ Retorna `runId`, `provider`, `answer`, `warning`, `tools`, `sources` e `generate
 | 429 | Assistente ocupado, com duas consultas já em andamento |
 
 Erros da aplicação usam `application/problem+json`, com `status`, `title` e/ou `detail`. Não faça retry automático de gravações sem reler o estado. Para eventos externos futuros, idempotência será adicionada antes da integração.
+
+## Rastreamento integrado (v0.2.0)
+
+Contrato, exemplos, códigos HTTP, idempotência e permissões em [RASTREAMENTO.md](RASTREAMENTO.md).

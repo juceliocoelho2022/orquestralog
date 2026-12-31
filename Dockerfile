@@ -16,7 +16,7 @@ RUN mvn -B verify
 FROM eclipse-temurin:21-jre-jammy
 RUN groupadd --system orquestralog && useradd --system --gid orquestralog --home-dir /app orquestralog
 WORKDIR /app
-COPY --from=build --chown=orquestralog:orquestralog /build/backend/target/orquestralog-0.1.0.jar app.jar
+COPY --from=build --chown=orquestralog:orquestralog /build/backend/target/orquestralog-0.2.0.jar app.jar
 USER orquestralog
 EXPOSE 8080
 ENTRYPOINT ["java","-XX:MaxRAMPercentage=70","-jar","app.jar"]

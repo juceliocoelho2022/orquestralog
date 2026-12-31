@@ -28,7 +28,7 @@ class LogisticsIntegrationTest {
     @TestConfiguration static class Time { @Bean @Primary Clock testClock(){return Clock.fixed(NOW,ZoneOffset.UTC);} }
     String customer,carrier,driver,vehicle;
     @BeforeEach void setup() throws Exception {
-        for(String table:List.of("agent_run","audit_entry","incident","tracking_event","shipment","vehicle","party"))jdbc.update("DELETE FROM "+table);
+        for(String table:List.of("inbound_tracking_event","agent_run","audit_entry","incident","tracking_event","shipment","vehicle","party"))jdbc.update("DELETE FROM "+table);
         customer=party("CUSTOMER","Cliente Exemplo");carrier=party("CARRIER","Transportadora Exemplo");driver=party("DRIVER","Motorista Exemplo");
         vehicle=send("/vehicles",Map.of("plate","TEST-01","model","Caminhão","capacityKg",1000,"carrierId",carrier,"active",true,"version",0),ADMIN,201).path("id").asText();
     }
