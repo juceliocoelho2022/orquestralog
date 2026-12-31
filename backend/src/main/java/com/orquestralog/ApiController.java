@@ -19,7 +19,7 @@ class ApiController {
         service=s;audit=a;this.agent=agent;this.demo=demo;
     }
     @GetMapping("/me") Map<String,Object> me(Authentication a) {
-        return Map.of("username",a.getName(),"role",a.getAuthorities().iterator().next().getAuthority().replace("ROLE_",""),"demo",demo,"version","0.1.0");
+        return Map.of("username",a.getName(),"role",a.getAuthorities().iterator().next().getAuthority().replace("ROLE_",""),"demo",demo,"version","0.2.0");
     }
     @GetMapping("/dashboard") Dashboard dashboard() { return service.dashboard(); }
     @GetMapping("/parties/{kind}") List<PartyView> parties(@PathVariable PartyKind kind) { return service.parties(kind); }

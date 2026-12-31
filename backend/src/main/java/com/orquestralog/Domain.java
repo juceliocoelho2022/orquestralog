@@ -8,6 +8,7 @@ public final class Domain {
     public enum Mode { ROAD, AIR, SEA, RAIL }
     public enum Priority { LOW, NORMAL, HIGH, CRITICAL }
     public enum Severity { LOW, MEDIUM, HIGH, CRITICAL }
+    public enum InboundState { PENDING, APPLIED, REJECTED }
     public enum IncidentStatus { OPEN, IN_PROGRESS, RESOLVED }
     public enum Status {
         PLANNED, PICKED_UP, IN_TRANSIT, CUSTOMS, OUT_FOR_DELIVERY, DELIVERED, CANCELLED;

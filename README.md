@@ -1,6 +1,6 @@
 ![OrquestraLog — Orquestração inteligente. Logs sob controle.](docs/branding/orquestralog-logo.png)
 
-# OrquestraLog · v0.1.0
+# OrquestraLog · v0.2.0
 
 **Inteligência que conecta cargas, pessoas e destinos.**
 
@@ -39,12 +39,24 @@ Quando aparecer `Started OrquestraLogApplication`, abra **http://localhost:8090*
 Se o PowerShell bloquear o script, execute o JAR diretamente, dentro da mesma pasta:
 
 ```powershell
-java -Xmx768m -jar .\releases\orquestralog-0.1.0.jar --spring.profiles.active=demo --server.address=127.0.0.1 --server.port=8090
+java -Xmx768m -jar .\releases\orquestralog-0.2.0.jar --spring.profiles.active=demo --server.address=127.0.0.1 --server.port=8090
 ```
 
 No Linux/macOS: `sh iniciar.sh`. O programa fica em primeiro plano; `Ctrl+C` encerra. O banco H2 persiste em `data/`, relativo à pasta em que você iniciou o Java. Reinicie na mesma pasta. O aplicativo compilado funciona sem internet; os modelos do Ollama, se usados, precisam estar previamente disponíveis.
 
 Se a porta estiver ocupada: `./Iniciar-OrquestraLog.ps1 -Porta 8091`. Não execute duas instâncias sobre a mesma pasta `data`.
+
+## Novidades da v0.2.0
+
+- **Central de rastreamento** com envio manual, filtros, paginação e totais por situação.
+- Recebimento persistente, chave única por origem/identificador e reconhecimento de reenvios sem duplicar movimentações.
+- Eventos rejeitados com motivo, reprocessamento manual e recuperação de recebimentos pendentes após interrupção.
+- Origem e identificador externo no histórico; fluxo, ordem dos eventos e perfis validados no backend.
+- Separação entre Vitest e Playwright, corrigindo a falha de descoberta dos testes na CI.
+
+![Central de rastreamento com eventos aplicados](docs/orquestralog-tracking.png)
+
+Veja [como experimentar e integrar](docs/RASTREAMENTO.md). A API usa um contrato genérico; a conexão automática com uma transportadora real ainda depende de um adaptador específico.
 
 ## O que já funciona
 
@@ -186,19 +198,19 @@ npm test
 npm run build
 ```
 
-Os testes Java cobrem autorização, validação, transições, concorrência por versão, capacidade, incidentes, pontualidade, moedas, filtros, CSV, auditoria e integração HTTP simulada com Ollama. Consulte `docs/VALIDACAO.md` para os resultados desta entrega, incluindo os testes de navegador e o que não foi executado.
+Os testes Java cobrem autorização, validação, transições, concorrência por versão, capacidade, incidentes, pontualidade, moedas, filtros, CSV, auditoria e integração HTTP simulada com Ollama. Consulte `docs/VALIDACAO.md` para os resultados desta entrega, incluindo os testes de navegador e o que não foi executado. Consulte também [validação da v0.2](docs/VALIDACAO_V0_2.md).
 
 Para validar a mesma suíte de integração em um PostgreSQL **exclusivo para testes** (os dados das tabelas são limpos a cada cenário):
 
 ```powershell
-.\mvnw.cmd "-Dtest=LogisticsIntegrationTest" "-Dtest.db.url=jdbc:postgresql://localhost:5432/orquestralog_test" "-Dtest.db.user=orquestralog" "-Dtest.db.password=SENHA_DO_BANCO_DE_TESTE" test
+.\mvnw.cmd "-Dtest=LogisticsIntegrationTest,TrackingInboxIntegrationTest" "-Dtest.db.url=jdbc:postgresql://localhost:5432/orquestralog_test" "-Dtest.db.user=orquestralog" "-Dtest.db.password=SENHA_DO_BANCO_DE_TESTE" test
 ```
 
 Testes de navegador, usando uma instância demo descartável na porta 18090:
 
 ```powershell
 # Terminal 1, em uma pasta de trabalho descartável:
-java -jar C:\Projetos\OrquestraLog\releases\orquestralog-0.1.0.jar --spring.profiles.active=demo --server.port=18090
+java -jar C:\Projetos\OrquestraLog\releases\orquestralog-0.2.0.jar --spring.profiles.active=demo --server.port=18090
 # Terminal 2, em OrquestraLog/frontend:
 npx playwright install chromium
 npm run test:e2e
@@ -208,7 +220,7 @@ Esses testes criam registros `E2E` e esperam o conjunto inicial de demonstraçã
 
 ## Limites desta primeira versão
 
-É um piloto local para uma organização, não uma plataforma mundial pronta para produção. Não há GPS real, integração com transportadoras/TMS, previsão de trânsito, câmbio automático, declaração aduaneira, envio de mensagens, isolamento por cliente/empresa ou gestão dinâmica de usuários. Motorista e veículo representam uma atribuição simples; não há controle de disponibilidade ou múltiplos trechos de uma mesma carga.
+É um piloto local para uma organização, não uma plataforma mundial pronta para produção. Não há GPS real, consulta automática a transportadoras/TMS, previsão de trânsito, câmbio automático, declaração aduaneira, envio de mensagens, isolamento por cliente/empresa ou gestão dinâmica de usuários. Motorista e veículo representam uma atribuição simples; não há controle de disponibilidade ou múltiplos trechos de uma mesma carga.
 
 Algumas consultas de indicadores e ocorrências carregam registros em memória; bases grandes exigem agregações SQL, paginação adicional e revisão dos índices antes da expansão. A moeda do frete é preservada; valores em moedas diferentes nunca são somados em um total único. A capacidade considera apenas a carga individual, não a soma de viagens simultâneas.
 

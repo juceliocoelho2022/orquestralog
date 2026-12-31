@@ -92,7 +92,7 @@ class LogisticsService {
     Shipment get(UUID id) { return shipments.findById(id).orElseThrow(LogisticsService::missing); }
     ShipmentDetail detail(UUID id) {
         var s=get(id);return new ShipmentDetail(view(s,openCounts()),events.findByShipmentIdOrderByOccurredAtDesc(id).stream()
-            .map(e->new EventView(e.id,e.status,e.location,e.note,e.actor,e.occurredAt)).toList(),
+            .map(e->new EventView(e.id,e.status,e.location,e.note,e.actor,e.occurredAt,e.source,e.externalEventId)).toList(),
             incidents.findByShipmentIdOrderByCreatedAtDesc(id).stream().map(this::view).toList());
     }
     @Transactional ShipmentView saveShipment(UUID id,ShipmentInput d) {

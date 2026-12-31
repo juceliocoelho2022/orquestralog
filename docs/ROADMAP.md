@@ -4,10 +4,20 @@
 
 Operação local, cargas, cadastros, movimentações, ocorrências, métricas, auditoria, perfis, CSV, regras e conexão opcional ao Ollama.
 
-## 0.2 — Integração de rastreamento
+## 0.2.0 — Central de rastreamento entregue
+
+- Contrato genérico autenticado para recebimento de eventos.
+- Persistência, idempotência por origem/identificador, rejeições com motivo e reprocessamento manual.
+- Origem e identificador externo no histórico, validação de ordem e testes concorrentes.
+- Tela de rastreamento com filtros, paginação e permissões.
+- Separação de Vitest e Playwright na CI.
+
+Detalhes e limites: [rastreamento](RASTREAMENTO.md).
+
+## 0.2.x — Integração específica e escala
 
 - Contrato para eventos externos e adaptador de uma transportadora escolhida.
-- Idempotência, reprocessamento e rastreio de eventos rejeitados.
+- Recuperação automática de pendentes e política de tentativas com backoff.
 - Atualização automática do histórico, com origem do dado e monitoramento de disponibilidade.
 - Agregações de indicadores no banco e paginação dos cadastros/ocorrências.
 - Testes de contrato com respostas reais anonimizadas fornecidas pela empresa.

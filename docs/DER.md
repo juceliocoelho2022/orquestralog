@@ -83,3 +83,7 @@ Tabelas de registro, independentes do diagrama operacional:
 | `agent_run` | id, actor, question, provider, answer, tools, created_at |
 
 `actor` é o login atual; não há tabela de usuários nesta versão. `party.kind` diferencia `CUSTOMER`, `CARRIER` e `DRIVER`; os tipos dos relacionamentos são validados na camada de serviço. Índices iniciais cobrem status/previsão de carga, cliente, eventos por carga/data e situação/gravidade de ocorrências.
+
+## Extensão V2
+
+`inbound_tracking_event`: recebimento persistente com PK `id`, chave única `(source,event_key)`, conteúdo imutável, `state`, `reason`, `attempts`, horários e FK opcional `applied_event_id → tracking_event.id`. O rastreio é texto, permitindo preservar eventos para uma carga ainda ausente. `tracking_event` recebe `source` (padrão `manual`) e `external_event_id` opcionais para o histórico.

@@ -75,3 +75,7 @@ Qualquer estado ativo permite cancelamento. O diagrama omite essa ligação repe
 ## Assistente
 
 Somente consultas. As ferramentas não modificam dados, fazem pagamentos, enviam mensagens ou contratam fretes. O modo por regras responde apenas aos tipos de consulta implementados; o modo Ollama pode compor respostas usando as ferramentas permitidas. Toda pergunta registra usuário, provedor, resposta e ferramentas em `agent_run`, sem gravar senhas.
+
+## Eventos integrados
+
+Origem e identificador formam uma chave única imutável. Reenvio idêntico não repete a movimentação. Rejeições preservam o motivo e exigem ação explícita para reprocessar; eventos aplicados nunca são aplicados novamente. Validação de status, ordem cronológica e proteção de cargas finalizadas permanecem no backend. Veja [contrato e limites](RASTREAMENTO.md).

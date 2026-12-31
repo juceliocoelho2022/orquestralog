@@ -13,7 +13,7 @@ export interface Shipment {
  transportMode: string; status: ShipmentStatus; priority: string; eta: string; deliveredAt: string | null;
  weightKg: number; freightAmount: number; currency: string; createdAt: string; overdue: boolean; openIncidents: number;
 }
-export interface Event { id: string; status: ShipmentStatus; location: string; note: string; actor: string; occurredAt: string }
+export interface Event { id: string; status: ShipmentStatus; location: string; note: string; actor: string; occurredAt: string; source: string; externalEventId: string | null }
 export interface Incident { id: string; version: number; shipmentId: string; tracking: string; title: string; description: string; severity: string; status: IncidentStatus; resolution: string | null; createdAt: string; resolvedAt: string | null }
 export interface Detail { shipment: Shipment; events: Event[]; incidents: Incident[] }
 export interface Page<T> { content: T[]; totalElements: number; totalPages: number; page: number; size: number }
@@ -31,3 +31,12 @@ export const priorityLabels: Record<string, string> = { LOW: 'Baixa', NORMAL: 'N
 export const severityLabels: Record<string, string> = { LOW: 'Baixa', MEDIUM: 'Média', HIGH: 'Alta', CRITICAL: 'Crítica' };
 export const incidentLabels: Record<IncidentStatus, string> = { OPEN: 'Aberta', IN_PROGRESS: 'Em atendimento', RESOLVED: 'Resolvida' };
 export const roleLabels: Record<Role, string> = { ADMIN: 'Administrador', OPERATOR: 'Operador', VIEWER: 'Consulta' };
+
+export type InboundState = 'PENDING' | 'APPLIED' | 'REJECTED';
+export interface InboundTracking {
+ id: string; source: string; eventId: string; tracking: string; status: ShipmentStatus;
+ location: string; note: string; occurredAt: string; receivedAt: string; processedAt: string | null;
+ state: InboundState; reason: string | null; attempts: number; duplicate: boolean;
+}
+export interface InboundSummary { total: number; applied: number; rejected: number; pending: number }
+export const inboundLabels: Record<InboundState, string> = { PENDING: 'Pendente', APPLIED: 'Aplicado', REJECTED: 'Rejeitado' };

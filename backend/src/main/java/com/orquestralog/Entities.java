@@ -58,6 +58,7 @@ class TrackingEvent {
     @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="shipment_id") Shipment shipment;
     @Enumerated(EnumType.STRING) Status status;
     String location; String note; String actor; Instant occurredAt;
+    String source = "manual"; String externalEventId;
     protected TrackingEvent() {}
 }
 @Entity @Table(name="incident")
@@ -82,4 +83,15 @@ class AgentRun {
     @Column(columnDefinition="text") String tools;
     Instant createdAt;
     protected AgentRun() {}
+}
+
+@Entity @Table(name="inbound_tracking_event")
+class InboundTrackingEvent {
+    @Id UUID id = UUID.randomUUID(); @Version long version;
+    String source; String eventKey; String tracking;
+    @Enumerated(EnumType.STRING) Status status;
+    String location; String note; Instant occurredAt; Instant receivedAt; Instant processedAt;
+    @Enumerated(EnumType.STRING) InboundState state = InboundState.PENDING;
+    String reason; int attempts; UUID appliedEventId;
+    protected InboundTrackingEvent() {}
 }
