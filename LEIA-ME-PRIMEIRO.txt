@@ -1,0 +1,37 @@
+ORQUESTRALOG 0.1.0 — PRIMEIRA EXECUÇÃO NO WINDOWS
+
+1. Extraia o ZIP para C:\Projetos. A pasta será C:\Projetos\OrquestraLog.
+2. Confira se o Java 21 está instalado: java --version
+3. No PowerShell:
+
+   cd C:\Projetos\OrquestraLog
+   .\Iniciar-OrquestraLog.ps1
+
+4. Aguarde aparecer "Started OrquestraLogApplication".
+5. Acesse http://localhost:8090
+
+DEMONSTRAÇÃO LOCAL:
+   Administrador: admin     Senha: Orquestra@Local2026
+   Operação:      operador  Senha: Operador@Local2026
+   Consulta:      consulta  Senha: Consulta@Local2026
+
+Se a execução de scripts estiver bloqueada, você pode iniciar diretamente:
+
+   java -Xmx768m -jar .\releases\orquestralog-0.1.0.jar --spring.profiles.active=demo --server.address=127.0.0.1 --server.port=8090
+
+Os dados são fictícios e ficam salvos na pasta data. Não é necessário Node.js,
+Maven, Docker, API paga ou modelo de IA para experimentar esse modo.
+Para parar, pressione Ctrl+C no terminal. Para reabrir, use o mesmo comando.
+Sempre inicie dentro da pasta do projeto para usar a mesma base de dados.
+
+O assistente padrão usa regras operacionais e dados reais DA BASE LOCAL.
+Para integrar seu Ollama, com o serviço já em execução:
+   .\Iniciar-OrquestraLog.ps1 -Ollama -Modelo qwen2.5:3b
+
+Alternativa PostgreSQL com Docker Desktop:
+   .\Iniciar-OrquestraLog.ps1 -Modo Docker
+Nesse caso, as senhas são geradas no arquivo .env, e não as senhas demo acima.
+A primeira execução Docker precisa de internet para baixar e compilar imagens.
+
+Abra README.md para desenvolvimento, DER, API, regras, testes e evolução.
+Esta é uma base para piloto local; as integrações externas serão adicionadas nas próximas versões.

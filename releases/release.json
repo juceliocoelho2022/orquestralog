@@ -1,0 +1,17 @@
+{
+  "project": "OrquestraLog",
+  "version": "0.1.0",
+  "date": "2026-12-31",
+  "runtime": "Java 21",
+  "demo_url": "http://localhost:8090",
+  "validation": {
+    "browser_tests": 4,
+    "postgres_tests": 16,
+    "persistence_restart": true,
+    "h2_tests": 20,
+    "frontend_tests": 3
+  },
+  "ollama_real_model_tested": false,
+  "docker_runtime_tested": false,
+  "windows_native_tested": false
+}

@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: orquestralog
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/orquestralog}
+    username: ${DB_USER:orquestralog}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      enabled: true
+server:
+  port: ${SERVER_PORT:8080}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  error:
+    include-message: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+app:
+  seed-demo: ${APP_SEED_DEMO:false}
+  cors-origin: ${CORS_ORIGIN:http://localhost:5173}
+  admin-password: ${ADMIN_PASSWORD}
+  operator-password: ${OPERATOR_PASSWORD}
+  viewer-password: ${VIEWER_PASSWORD}
+  ai-provider: ${AI_PROVIDER:rules}
+  ollama-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+  ollama-model: ${OLLAMA_MODEL:qwen2.5:3b}
+  ollama-timeout-seconds: ${OLLAMA_TIMEOUT_SECONDS:25}
