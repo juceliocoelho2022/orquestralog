@@ -49,6 +49,7 @@ $bloco = @'
       delay-ms: ${TRACKING_RECOVERY_DELAY_MS:30000}
       initial-delay-ms: ${TRACKING_RECOVERY_INITIAL_DELAY_MS:30000}
 '@
+$bloco = (Canonico $bloco).TrimEnd([char[]]"`r`n")
 if (-not $yaml.Contains($bloco)) {
     if ($yaml -match '(?m)^  tracking:') { throw 'Configuração de tracking já existe com outro conteúdo. Arquivos preservados.' }
     if ([regex]::Matches($yaml, '(?m)^app:[ \t]*\r?$').Count -ne 1) { throw 'Raiz app inesperada. Nenhuma alteração feita.' }
